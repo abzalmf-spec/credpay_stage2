@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment  
+metadata:
+  name: payment-service
+  namespace: credpay
+  labels:
+    app.kubernetes.io/name: payment-service
+    app.kubernetes.io/part-of: credpay
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: payment-service
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/part-of: credpay
+        app.kubernetes.io/name: payment-service
+      anotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics/prometheus"
+    spec: 
+      securityContext:
+        runAsUser: 1001
+        runAsnonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      volumes: 
+        - name: tmp
+          emptyDir: {}
+      containers:
+        - name: payment-service
+          image: "credpays2acr.azurecr.io/payment-service:latest"
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          envFrom:
+            - configMapRef:
+                name: credpay-config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: credpay-db
+                  key: DB_PASSWORD
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 10
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "300m"

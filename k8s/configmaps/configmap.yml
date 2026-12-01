@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: configMap
+metadata:
+  name: credpay-config
+  namespace: credpay
+  labels:
+    app.kubernetes.io/part-of: credpay
+data:
+  DB_HOST: "credpays2.postgres.database.azure.com"
+  DB_PORT: "5432"
+  DB_USERNAME: "credpayadmin"
+  springboot.datasource.url: "jdbc:postgresql://credpays2.postgres.database.azure.com"
+  springboot.datasource.username: "credpayadmin"
+  java_tool_options: "-XX:MaxRAMPercentage=75"
