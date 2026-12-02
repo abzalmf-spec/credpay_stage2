@@ -17,7 +17,7 @@ variables:
   tag: '$(Build.BuildId)'
 stages:
   - stage: dockerbuild
-    displayname: docker build 
+    displayName: docker build 
     jobs:
       - job: buildpushimages
         steps: 
