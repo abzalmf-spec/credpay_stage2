@@ -27,7 +27,7 @@ stages:
               containerRegistry: 'acr-connection'
               repository: '$(frontendrepository)'
               command: 'buildAndPush'
-              Dockerfile: 'frontend-react/Dockerfile'
+              Dockerfile: 'frontend-react/dockerfile'
               buildContext: 'frontend-react'
               tags: |
                 $(tag)
